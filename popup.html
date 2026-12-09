@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DiamanteOCR Béisbol</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">DiamanteOCR</div>
+      <nav class="tabs" role="tablist">
+        <button id="tabScanBtn" class="tab active" type="button">Escáner OCR</button>
+        <button id="tabConfigBtn" class="tab" type="button">API Key</button>
+      </nav>
+    </header>
+
+    <main id="panelScan" class="panel">
+      <label class="dropzone" for="fileInput">
+        <input id="fileInput" type="file" multiple accept="image/png,image/jpeg,image/webp,application/pdf" hidden />
+        <span class="drop-title" id="fileLabel">Subir PDF o imágenes (Local y Visitante)</span>
+        <span class="drop-sub">El OCR corre en segundo plano mientras eliges jugadores en la página</span>
+      </label>
+
+      <ul id="fileList" class="file-list hidden"></ul>
+
+      <div class="actions">
+        <button id="extractBtn" class="btn-primary" type="button" disabled>
+          Procesar OCR en Segundo Plano
+        </button>
+        <button id="clearFilesBtn" class="btn-secondary hidden" type="button">
+          Limpiar
+        </button>
+      </div>
+
+      <div id="statusBox" class="status hidden"></div>
+
+      <section id="resultSection" class="results hidden">
+        <div class="score-banner" id="scoreSummary"></div>
+        <div id="auditBanner" class="audit hidden"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Bateador</th>
+                <th>VB</th>
+                <th>CA</th>
+                <th>HC</th>
+                <th>BB</th>
+                <th>GP</th>
+                <th>H2</th>
+                <th>CI</th>
+                <th>K</th>
+              </tr>
+            </thead>
+            <tbody id="playersTbody"></tbody>
+          </table>
+        </div>
+        <div class="pitch-count" id="pitchSummary"></div>
+        <div class="fill-actions">
+          <button id="fillPageBtn" class="btn-primary" type="button">
+            Rellenar Ofensiva y Picheo
+          </button>
+          <button id="copyJsonBtn" class="btn-secondary" type="button">
+            Copiar JSON
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <main id="panelConfig" class="panel hidden">
+      <div class="field">
+        <label for="providerSelect">Motor OCR Activo</label>
+        <select id="providerSelect">
+          <option value="gemini">Google Gemini (Integrado)</option>
+          <option value="mistral">Mistral OCR (PDFs y Tablas)</option>
+        </select>
+      </div>
+
+      <div id="geminiConfigGroup" class="provider-group">
+        <div class="field">
+          <label for="apiKeyInput">Google AI Studio API Key</label>
+          <input
+            id="apiKeyInput"
+            type="password"
+            placeholder="AIzaSy..."
+            autocomplete="off"
+          />
+          <p class="hint">
+            Se guarda localmente en <code>chrome.storage.local</code> y solo se envía a
+            <code>generativelanguage.googleapis.com</code>.
+          </p>
+        </div>
+
+        <div class="field">
+          <label for="modelSelect">Modelo Gemini para OCR</label>
+          <select id="modelSelect">
+            <option value="gemini-3.8-flash">gemini-3.8-flash (Equilibrado y preciso)</option>
+            <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite (Ligero / respaldo)</option>
+            <option value="gemini-3.1-pro-preview">gemini-3.1-pro-preview (Avanzado)</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="mistralConfigGroup" class="provider-group hidden">
+        <div class="field">
+          <label for="mistralKeyInput">Mistral AI API Key</label>
+          <input
+            id="mistralKeyInput"
+            type="password"
+            placeholder="Tu API Key de Mistral..."
+            autocomplete="off"
+          />
+          <p class="hint">
+            Se guarda localmente en <code>chrome.storage.local</code> y solo se envía a
+            <code>api.mistral.ai</code>. Si también guardas una clave de Gemini, se usa para estructurar las tablas Markdown.
+          </p>
+        </div>
+
+        <div class="field">
+          <label for="mistralModelSelect">Modelo Mistral OCR</label>
+          <select id="mistralModelSelect">
+            <option value="mistral-ocr-latest">mistral-ocr-latest (Recomendado)</option>
+            <option value="mistral-ocr-2512">mistral-ocr-2512 (Versión 2512)</option>
+            <option value="mistral-ocr-2505">mistral-ocr-2505 (Versión 2505)</option>
+          </select>
+        </div>
+      </div>
+
+      <button id="saveConfigBtn" class="btn-primary" type="button">
+        Guardar Configuración
+      </button>
+      <div id="configSavedMsg" class="status hidden"></div>
+    </main>
+
+    <script src="popup.js"></script>
+  </body>
+</html>
