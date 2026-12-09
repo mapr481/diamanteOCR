@@ -253,6 +253,8 @@ function parseMarkdownScoresheetExt(markdownText) {
 
   const inferTeam = (heading, idx) => {
     const cleaned = String(heading || "")
+      .replace(/^#+\s*/i, "")
+      .replace(/^\d+\s*/, "")
       .replace(/^(ofensiva|bateo|batting|picheo|pitcheo|pitching|box\s*score)\s*[:-]?\s*/i, "")
       .trim();
     if (cleaned.length >= 2 && !/^(tabla|table|page|pagina|documento)\s*\d*/i.test(cleaned)) {
@@ -264,7 +266,8 @@ function parseMarkdownScoresheetExt(markdownText) {
   for (const tbl of tables) {
     const tokens = tbl.headers.map(normTokenExt).filter(Boolean);
     const set = new Set(tokens);
-    const hasPitch = set.has("ip") || set.has("vbc") || set.has("efec") || set.has("era") || set.has("cl") || set.has("cp") || set.has("hp");
+    const hasPitchOnly = set.has("ip") || set.has("vbc") || set.has("efec") || set.has("era") || set.has("ilanz");
+    const hasPitch = hasPitchOnly || set.has("cl") || set.has("cp") || set.has("hp");
     const hasBat = set.has("vb") || set.has("ab") || set.has("ca") || set.has("hc") || set.has("ci") || set.has("rbi");
     const isLinescore = (set.has("1") && set.has("2") && set.has("3")) || (set.has("c") && set.has("h") && set.has("e"));
 
@@ -283,7 +286,7 @@ function parseMarkdownScoresheetExt(markdownText) {
       continue;
     }
 
-    if (hasBat && (!hasPitch || set.has("vb") || set.has("ci"))) {
+    if (hasBat && !hasPitchOnly && (!hasPitch || set.has("vb") || set.has("ci"))) {
       const teamName = inferTeam(tbl.headingContext, batTableIdx);
       if (batTableIdx === 0 && !game.awayTeam && teamName !== "Visitante") game.awayTeam = teamName;
       if (batTableIdx === 1 && !game.homeTeam && teamName !== "Local") game.homeTeam = teamName;
